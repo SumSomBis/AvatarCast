@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvatarCast Playout</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #slate { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+           background: radial-gradient(circle at 50% 40%, #1b2a55, #05070f 70%); text-align: center; }
+  #slate h1 { margin: 0; font-size: 44px; letter-spacing: .02em; }
+  #slate p { margin: 0; color: #9fb0d8; }
+  #start { margin-top: 18px; font: inherit; font-size: 18px; padding: 14px 28px; border-radius: 10px; border: 0; background: #e5304b; color: #fff; cursor: pointer; }
+  #hud { position: fixed; top: 12px; right: 14px; font-size: 12px; color: #9fb0d8; background: rgba(0,0,0,.45); padding: 6px 10px; border-radius: 6px; opacity: 0; transition: opacity .3s; }
+  body:hover #hud { opacity: 1; }
+  #onair { margin-top: 10px; font-size: 26px; color: #fff; display: none; }
+  #onair b { background: #e5304b; padding: 4px 12px; border-radius: 6px; margin-right: 10px; font-size: 18px; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<video id="v" playsinline></video>
+<div id="slate">
+  <h1 id="ch">Playout</h1>
+  <p id="info">Plays every approved item in order, on a loop. New approvals join automatically.</p>
+  <div id="onair"></div>
+  <button id="start">▶ Start playout (fullscreen)</button>
+</div>
+<div id="hud"></div>
+<script>
+const RADIO = new URLSearchParams(location.search).get("mode") === "radio";
+const v = RADIO ? new Audio() : document.getElementById("v"), slate = document.getElementById("slate"), hud = document.getElementById("hud");
+let list = [], idx = -1, started = false;
+
+async function refresh() {
+  try { list = await (await fetch("/api/playlist?mode=" + (RADIO ? "radio" : "tv"))).json(); } catch { /* keep old list */ }
+  const s = await (await fetch("/api/settings")).json().catch(() => ({}));
+  document.getElementById("ch").textContent = (s.channel_name || "Playout") + (RADIO ? " · Radio" : "");
+}
+async function next() {
+  await refresh();
+  if (!list.length) {
+    slate.style.display = "flex";
+    document.getElementById("info").textContent = RADIO ? "No approved radio bulletins yet – standing by." : "No approved videos yet – standing by.";
+    document.getElementById("onair").style.display = "none";
+    document.getElementById("start").style.display = "none";
+    setTimeout(next, 10000);
+    return;
+  }
+  idx = (idx + 1) % list.length;
+  const item = list[idx];
+  slate.style.display = RADIO ? "flex" : "none";   // radio: keep the slate up as an "on air" screen
+  if (RADIO) {
+    document.getElementById("info").textContent = `${idx + 1} of ${list.length}`;
+    document.getElementById("onair").style.display = "block";
+    document.getElementById("onair").innerHTML = "<b>ON AIR</b>";
+    document.getElementById("onair").append(item.title);
+    document.getElementById("start").style.display = "none";
+  }
+  v.src = item.video;
+  hud.textContent = `${idx + 1}/${list.length} · ${item.title}`;
+  v.play().catch(() => { slate.style.display = "flex"; });
+}
+v.onended = next;
+v.onerror = () => setTimeout(next, 2000);
+document.getElementById("start").onclick = () => {
+  started = true;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  next();
+};
+refresh();
+</script>
+</body>
+</html>

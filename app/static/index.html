@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvatarCast Studio</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="dot"></span>AvatarCast<small>Studio</small></div>
+  <nav>
+    <button data-view="create" class="active">＋ New production</button>
+    <button data-view="agent">🤖 Agent desk</button>
+    <button data-view="library">▤ Library</button>
+    <button data-view="schedules">⏱ Schedules</button>
+    <button data-view="settings">⚙ Settings</button>
+    <a href="/playout" target="_blank">▶ Playout screen ↗</a>
+    <a href="/playout?mode=radio" target="_blank">📻 Radio playout ↗</a>
+  </nav>
+  <div class="status" id="sysStatus"></div>
+</aside>
+
+<main>
+  <!-- ================= CREATE / EDIT ================= -->
+  <section id="view-create" class="view active">
+    <header class="vhead">
+      <div>
+        <h1 id="prodTitle">New production</h1>
+        <p class="muted" id="prodSub">Describe what you need. The studio writes the script, voices it, animates the presenter and assembles the broadcast video.</p>
+      </div>
+      <ol class="steps" id="steps">
+        <li data-step="brief" class="on">1 Brief</li>
+        <li data-step="script">2 Script</li>
+        <li data-step="video">3 Video</li>
+      </ol>
+    </header>
+
+    <!-- Step 1: brief -->
+    <div class="step" id="step-brief">
+      <div class="grid2">
+        <div class="card">
+          <h2>Content</h2>
+          <div class="seg-toggle out-toggle" id="outToggle">
+            <button data-out="tv" class="on">📺 TV video</button>
+            <button data-out="radio">📻 Radio audio</button>
+          </div>
+          <p class="hint" id="outHint"></p>
+          <label>Programme title<input id="b_title" placeholder="e.g. Evening Bulletin – Odisha"></label>
+          <div class="row">
+            <label>Format<select id="b_format"></select></label>
+            <label>Language<select id="b_language"></select></label>
+          </div>
+          <p class="hint pe warn hidden" id="langHint"></p>
+          <label>Target length <span class="val" id="durVal">90 s</span>
+            <input type="range" id="b_duration" min="30" max="600" step="15" value="90"></label>
+          <label>Context, facts & situation
+            <textarea id="b_context" rows="9" placeholder="Paste the news items, press release, documentary notes or facts. One story per paragraph works best. The writer only uses facts you give here."></textarea></label>
+          <div class="row">
+            <label>Tone<input id="b_tone" placeholder="neutral, authoritative"></label>
+            <label>Audience<input id="b_audience" placeholder="general public"></label>
+          </div>
+          <label>Extra instructions<input id="b_instructions" placeholder="e.g. open with the flood story; mention helpline 1070"></label>
+          <label>Sources (reference only)<input id="b_sources" placeholder="agency inputs, URLs"></label>
+          <label>RSS feed (optional – pulls latest items into the context)<input id="b_rss_url" placeholder="https://…/rss.xml"></label>
+          <div class="seg-toggle" id="modeToggle">
+            <button data-mode="ai" class="on">AI writes script</button>
+            <button data-mode="verbatim">Use my text as-is</button>
+          </div>
+          <p class="hint" id="aiHint"></p>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 id="pvTitle">Presenter & voice</h2>
+            <div class="avatars tv-only" id="avatarPick"></div>
+            <div id="realRow" class="presenter-pick tv-only">
+              <img id="presenterImg" alt="Presenter photo">
+              <div>
+                <p class="pe" id="engineNote"></p>
+                <label>Use a different photo for this production<input type="file" id="f_photo" accept="image/*"></label>
+                <div class="chips" id="photoChip"></div>
+                <p class="hint">Front-facing, head-and-shoulders, mouth closed, good light. Only use a real person's photo with their written consent.</p>
+              </div>
+            </div>
+            <div class="row tv-only" id="illRow">
+              <label>Skin tone<select id="b_skin"></select></label>
+              <label>Outfit<select id="b_outfit"></select></label>
+            </div>
+            <div class="row">
+              <label>Voice<select id="b_voice_gender"><option value="">Match presenter</option><option value="female">Female</option><option value="male">Male</option></select></label>
+              <label>Speaking speed <span class="val" id="rateVal">1.0×</span><input type="range" id="b_speech_rate" min="0.8" max="1.25" step="0.05" value="1"></label>
+            </div>
+            <label>Presenter name for greeting (optional)<input id="b_presenter_name"></label>
+          </div>
+
+          <div class="card">
+            <h2>Branding & media</h2>
+            <div class="row">
+              <label>Channel name<input id="b_channel_name" placeholder="from Settings"></label>
+              <label class="narrow tv-only">Colour<input type="color" id="b_channel_color" value="#c8102e"></label>
+            </div>
+            <div class="tv-only">
+            <label>Logo<input type="file" id="f_logo" accept="image/*"></label>
+            <div class="chips" id="logoChip"></div>
+            <label>Story images (used in the panel, in order)<input type="file" id="f_images" accept="image/*" multiple></label>
+            <div class="chips" id="imagesChip"></div>
+            </div>
+            <label>Background music<input type="file" id="f_music" accept="audio/*"></label>
+            <div class="chips" id="musicChip"></div>
+            <label class="check"><input type="checkbox" id="b_ai_disclosure" checked> <span id="aiLabelText">Show "AI-generated presenter" label</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="btnSchedule">Save as daily schedule…</button>
+        <button class="primary" id="btnWrite">Write script →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: script -->
+    <div class="step hidden" id="step-script">
+      <div class="card">
+        <div class="script-top">
+          <label class="grow">Title<input id="s_title"></label>
+          <div class="est" id="estDur"></div>
+        </div>
+        <div id="factCheck"></div>
+        <div id="segList"></div>
+        <button class="ghost small" id="btnAddSeg">＋ Add segment</button>
+        <label>Ticker lines (one per line)<textarea id="s_ticker" rows="4"></textarea></label>
+      </div>
+      <div class="actions">
+        <button class="ghost" data-goto="brief">← Back to brief</button>
+        <button class="ghost" id="btnRewrite">Rewrite with AI</button>
+        <button class="ghost" id="btnSaveScript">Save</button>
+        <button class="primary" id="btnRender">Generate video →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: video -->
+    <div class="step hidden" id="step-video">
+      <div class="card">
+        <div id="renderProgress">
+          <div class="bar"><div id="barFill"></div></div>
+          <p id="renderMsg" class="muted"></p>
+        </div>
+        <div id="videoOut" class="hidden">
+          <video id="player" controls playsinline></video>
+          <div id="radioOut" class="radio-out hidden"><div class="onair">📻 Radio bulletin</div><audio id="aplayer" controls></audio></div>
+          <div class="actions left">
+            <a class="btn" id="dlVideo" download>⬇ MP4</a>
+            <a class="btn hidden" id="dlWav" download>⬇ WAV (broadcast)</a>
+            <a class="btn" id="dlSrt" download>⬇ Subtitles (SRT)</a>
+            <button class="primary" id="btnApprove">✓ Approve for playout</button>
+          </div>
+          <p class="muted" id="videoMsg"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" data-goto="script">← Edit script</button>
+        <button class="ghost" id="btnNew">Start another production</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AGENT DESK ================= -->
+  <section id="view-agent" class="view">
+    <header class="vhead"><div><h1>Agent desk</h1><p class="muted">Give the AI producer a goal. It researches your sources, writes the fact sheet and script, has the AI editor check it, revises, and renders the video. A human editor still approves it before playout.</p></div></header>
+    <div class="grid2">
+      <div class="card">
+        <h2>New assignment</h2>
+        <label>Goal<textarea id="ag_goal" rows="5" placeholder="e.g. A 2-minute Odia bulletin on the cyclone alert for coastal Odisha. Lead with evacuation advice and the helpline 1070."></textarea></label>
+        <label>Sources – feed or page links, one per line (optional)<textarea id="ag_sources" rows="3" placeholder="https://…/rss.xml&#10;https://…/press-release"></textarea></label>
+        <label>Facts you already have (optional)<textarea id="ag_context" rows="4" placeholder="Paste agency copy or notes. The agent only uses facts from here and from the sources."></textarea></label>
+        <div id="agImagesRow">
+        <label>Story images (optional – shown in the story panel, in order)<input type="file" id="ag_images" accept="image/*" multiple></label>
+        <div class="chips" id="agImagesChip"></div>
+        </div>
+        <div class="row">
+          <label>Format<select id="ag_format"></select></label>
+          <label>Language<select id="ag_language"></select></label>
+          <label>Output<select id="ag_output"><option value="tv">📺 TV video</option><option value="radio">📻 Radio audio</option></select></label>
+        </div>
+        <label>Target length <span class="val" id="agDurVal">90 s</span><input type="range" id="ag_duration" min="30" max="600" step="15" value="90"></label>
+        <label class="check"><input type="checkbox" id="ag_render" checked> <span id="agRenderText">Render the video when the editor agent passes the script</span></label>
+        <p class="hint">Uses the presenter, voice and branding from Settings. Needs an AI writer key (Gemini or Groq are free).</p>
+        <div class="actions"><button class="ghost" id="btnAgentSched">Save as daily agent schedule…</button><button class="primary" id="btnAgentRun">Start agent →</button></div>
+      </div>
+      <div class="card" id="agRunCard">
+        <h2 id="agRunTitle">Agent activity</h2>
+        <div id="agRunHead"></div>
+        <div id="agSteps" class="agsteps"><div class="empty">Start an assignment or pick a run below.</div></div>
+      </div>
+    </div>
+    <h2>Recent runs</h2>
+    <div id="agRuns"></div>
+  </section>
+
+  <!-- ================= LIBRARY ================= -->
+  <section id="view-library" class="view">
+    <header class="vhead"><div><h1>Library</h1><p class="muted">Approved videos play on the Playout screen in order.</p></div>
+      <div class="seg-toggle" id="libFilter">
+        <button data-f="" class="on">All</button><button data-f="review">Needs review</button><button data-f="approved">Approved</button>
+      </div></header>
+    <div class="lib" id="libList"></div>
+  </section>
+
+  <!-- ================= SCHEDULES ================= -->
+  <section id="view-schedules" class="view">
+    <header class="vhead"><div><h1>Schedules</h1><p class="muted">Auto-produce a programme at a fixed time. Create one from the brief page with “Save as daily schedule”.</p></div></header>
+    <div id="schedList"></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="view-settings" class="view">
+    <header class="vhead"><div><h1>Settings</h1><p class="muted">Keys are stored locally in this studio's database. Environment variables override them.</p></div></header>
+    <div class="grid2">
+      <div class="card">
+        <h2>AI services</h2>
+        <label>Script writer<select id="st_script_writer">
+          <option value="auto">Auto (first key filled in below)</option>
+          <option value="gemini">Google Gemini (free tier)</option>
+          <option value="groq">Groq (free tier)</option>
+          <option value="claude">Claude (paid)</option></select></label>
+        <label>Gemini API key – free at aistudio.google.com<input id="st_gemini_api_key" type="password" placeholder="AIza…"></label>
+        <label>Gemini model (optional)<input id="st_gemini_model" placeholder="empty = best free Flash model, auto"></label>
+        <label>Groq API key – free at console.groq.com<input id="st_groq_api_key" type="password" placeholder="gsk_…"></label>
+        <label>Groq model (optional)<input id="st_groq_model" placeholder="empty = pick a current model automatically"></label>
+        <label>Anthropic API key (paid)<input id="st_anthropic_api_key" type="password" placeholder="sk-ant-…"></label>
+        <label>Claude model<input id="st_claude_model" placeholder="claude-sonnet-5-5"></label>
+        <label>Voice engine<select id="st_tts_engine">
+          <option value="auto">Auto (Azure → Sarvam → Edge → Google → offline)</option>
+          <option value="azure">Azure Speech (free tier, all Indian voices incl. Odia)</option>
+          <option value="sarvam">Sarvam AI Bulbul (Indian voices incl. Odia)</option>
+          <option value="edge">Microsoft Edge neural (free, no key – no Odia)</option>
+          <option value="gtts">Google gTTS (online)</option>
+          <option value="espeak">eSpeak NG (offline)</option>
+          <option value="pyttsx3">System voice (offline)</option></select></label>
+        <div class="row">
+          <label>Azure Speech key – needed for Odia (free F0 tier)<input id="st_azure_speech_key" type="password"></label>
+          <label class="narrow" style="flex:0 0 150px">Region<input id="st_azure_speech_region" placeholder="centralindia"></label>
+        </div>
+        <label>Sarvam AI key – Indian voices incl. Odia (dashboard.sarvam.ai)<input id="st_sarvam_api_key" type="password"></label>
+        <label>Pexels API key (optional – automatic stock photos)<input id="st_pexels_api_key" type="password"></label>
+      </div>
+      <div class="card">
+        <h2>Realistic presenter</h2>
+        <div class="presenter-pick">
+          <img id="stPresenterImg" alt="Studio presenter">
+          <div>
+            <label>Studio presenter photo (default for every production)<input type="file" id="f_studio_photo" accept="image/*"></label>
+            <div class="chips" id="studioPhotoChip"></div>
+            <p class="hint">Bundled: a fictional AI-generated Indian anchor in a maroon saree.</p>
+          </div>
+        </div>
+        <label>Lip-sync engine<select id="st_presenter_engine">
+          <option value="auto">Auto (first one configured below)</option>
+          <option value="heygen">HeyGen (cloud, best quality)</option>
+          <option value="did">D-ID (cloud)</option>
+          <option value="remote">Free GPU – Kaggle/Colab notebook</option>
+          <option value="local">Local model on this PC (SadTalker / MuseTalk / Wav2Lip, needs GPU)</option>
+          <option value="none">None – still photo</option></select></label>
+        <label>HeyGen API key<input id="st_heygen_api_key" type="password"></label>
+        <label>HeyGen avatar ID (optional – leave empty to animate the photo above)
+          <div class="row" style="margin:0"><input id="st_heygen_avatar_id" placeholder="empty = use presenter photo"><button type="button" class="ghost small" id="btnHgList" style="margin-top:5px">Browse</button></div></label>
+        <div id="hgList" class="hg"></div>
+        <label>D-ID API key<input id="st_did_api_key" type="password"></label>
+        <label>Free GPU notebook link (printed by the notebook, changes every run)
+          <div class="row" style="margin:0"><input id="st_remote_lipsync_url" placeholder="https://xxxx.trycloudflare.com"><button type="button" class="ghost small" id="btnRemoteTest" style="margin-top:5px">Test</button></div></label>
+        <div class="row">
+          <label>Notebook token<input id="st_remote_lipsync_token" type="password"></label>
+          <label>Quality<select id="st_remote_lipsync_quality"><option value="hq">High (face enhancer, slower)</option><option value="fast">Fast</option></select></label>
+        </div>
+        <label>Local model command – placeholders {image} {audio} {out} {outdir}
+          <textarea id="st_local_presenter_cmd" rows="3" placeholder="python inference.py --source_image {image} --driven_audio {audio} --result_dir {outdir} --still --preprocess full --enhancer gfpgan"></textarea></label>
+        <label>Local model folder (working directory)<input id="st_local_presenter_cwd" placeholder="C:\SadTalker"></label>
+      </div>
+      <div class="card">
+        <h2>Default branding</h2>
+        <label>Channel name<input id="st_channel_name"></label>
+        <label>Channel colour<input id="st_channel_color" type="color"></label>
+        <label>Default logo<input type="file" id="f_default_logo" accept="image/*"></label>
+        <div class="chips" id="defLogoChip"></div>
+        <label class="check"><input type="checkbox" id="st_ai_disclosure"> Show AI-presenter label by default</label>
+      </div>
+    </div>
+    <div class="actions"><button class="primary" id="btnSaveSettings">Save settings</button></div>
+  </section>
+</main>
+
+<dialog id="schedDlg">
+  <form method="dialog" class="card">
+    <h2>Schedule this brief</h2>
+    <label>Name<input id="sc_name" required placeholder="7 PM Odia bulletin"></label>
+    <div class="row">
+      <label>Hour<input id="sc_hour" type="number" min="0" max="23" value="19"></label>
+      <label>Minute<input id="sc_minute" type="number" min="0" max="59" value="0"></label>
+    </div>
+    <div class="days" id="sc_days"></div>
+    <label class="check hidden" id="sc_agentRow"><input type="checkbox" id="sc_agent"> Run with the Agent desk (AI producer researches, writes, reviews and renders)</label>
+    <label class="check"><input type="checkbox" id="sc_auto"> Auto-approve (skip editor review – not recommended for news)</label>
+    <p class="hint">Tip: add an RSS feed in the brief so each run picks up fresh items.</p>
+    <div class="actions"><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary" id="sc_ok">Create schedule</button></div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

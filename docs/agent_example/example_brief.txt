@@ -1,0 +1,30 @@
+AGENT DESK EXAMPLE – Cyclone alert bulletin (Odia)
+SAMPLE FACTS FOR A DEMO – NOT A REAL ALERT. Do not air without checking real sources.
+
+Open the studio > Agent desk, then copy each block into the matching box.
+
+---------------------------------------------------------------- Goal
+A 90-second Odia news bulletin on the cyclone alert for coastal Odisha. Lead with safety advice for fishermen and for people in low-lying areas, then give the wind forecast, and end with the state helpline 1070. Calm, clear, public-service tone. Fill the full 90 seconds.
+
+---------------------------------------------------------------- Sources
+(leave empty for this demo – the facts are below)
+
+---------------------------------------------------------------- Facts you already have
+The India Meteorological Department (IMD) has issued a cyclone alert for the coastal districts of Odisha. [IMD bulletin]
+Wind speeds of 90 to 100 kilometres per hour are expected near the coast on Thursday. [IMD bulletin]
+Fishermen are advised not to go to sea until Saturday. [SDMA advisory]
+People in low-lying areas should move to cyclone shelters when told by officials. [SDMA advisory]
+The state emergency helpline is 1070. [SDMA advisory]
+
+---------------------------------------------------------------- Story images (in this order)
+story_1_cyclone_alert.png
+story_2_fishermen.png
+story_3_helpline.png
+
+---------------------------------------------------------------- Settings
+Format:      News bulletin
+Language:    Odia
+Length:      90 s
+Render the video when the editor agent passes the script:  ticked
+
+Then click: Start agent ->
